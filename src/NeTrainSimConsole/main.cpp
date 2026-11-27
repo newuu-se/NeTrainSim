@@ -139,6 +139,23 @@ void getLookAhead(Network *net, const std::shared_ptr<Train> &train,
 }
 
 /**
+ * @brief Distance (m) from the train's tip to its next stop along its path:
+ * the next station (a node marked as terminal) or, after the last one, the end
+ * of the path. These are the nodes the simulator brakes the train to a stop at
+ * (see Simulator::getNextStoppingNodeID).
+ */
+double getNextStopDistance(const std::shared_ptr<Train> &train) {
+    int last = int(train->trainPath.size()) - 1;
+    int firstIndex = std::max(0, int(train->trainPath.index(train->previousNodeID)));
+    for (int i = firstIndex + 1; i <= last; i++) {
+        if (train->trainPathNodes[i]->isTerminal || i == last) {
+            return std::max(0.0, train->linksCumLengths[i] - train->travelledDistance);
+        }
+    }
+    return std::max(0.0, train->trainTotalPathLength - train->travelledDistance);
+}
+
+/**
  * @brief Writes the state of the first train as one line on stdout:
  * "NTS_JSON {...}".
  */
@@ -150,7 +167,7 @@ void writeInteractiveState(Simulator *sim, Network *net,
     std::shared_ptr<Train> train = trains.empty() ? nullptr : trains.front();
     bool started = train != nullptr && train->loaded && train->currentFirstLink != nullptr;
 
-    double grade = 0.0, curvature = 0.0, linkMaxSpeed = 0.0;
+    double grade = 0.0, curvature = 0.0, linkMaxSpeed = 0.0, nextStop = 0.0;
     std::vector<double> meanGrades(LOOKAHEAD_DISTANCES.size(), 0.0);
     std::vector<double> minSpeedLimits(LOOKAHEAD_DISTANCES.size(), 0.0);
     if (started) {
@@ -159,6 +176,7 @@ void writeInteractiveState(Simulator *sim, Network *net,
         curvature = link->curvature;
         linkMaxSpeed = link->freeFlowSpeed;
         getLookAhead(net, train, meanGrades, minSpeedLimits);
+        nextStop = getNextStopDistance(train);
     }
 
     QJsonArray distances, gradesAhead, limitsAhead;
@@ -173,6 +191,8 @@ void writeInteractiveState(Simulator *sim, Network *net,
     state["position_m"] = started ? train->travelledDistance : 0.0;
     state["remaining_dist_m"] = started ?
         std::max(0.0, train->trainTotalPathLength - train->travelledDistance) : 0.0;
+    // distance to the next station the train will stop at (or the end of its path)
+    state["next_stop_m"] = nextStop;
     state["grade_perc"] = grade;
     state["curvature_perc"] = curvature;
     // energy used in the last step (kWh), net of regeneration
