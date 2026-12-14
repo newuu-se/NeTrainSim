@@ -93,6 +93,31 @@ Once the file is downloaded on your hard drive. Double click the downloaded file
 
 Follow this video if you need a quick installation guidance: [https://youtu.be/bbvnPn9zMsQ](https://youtu.be/bbvnPn9zMsQ)
 
+### Building from source on macOS
+
+1. Install CMake and Qt 6 with [Homebrew](https://brew.sh):
+
+   ```shell
+   brew install cmake qt
+   ```
+
+2. The GUI needs [KDReports](https://github.com/KDAB/KDReports) (Qt 6 build). By default CMake looks for it in `/usr/local/KDAB/KDReports-2.3.95/lib/cmake/KDReports-qt6`. If you installed it somewhere else, add `-DKDREPORTS_DIR=<path to its KDReports-qt6 cmake folder>` to the configure command below. To build only the console simulator, add `-DBUILD_GUI=OFF` instead.
+
+3. From the folder that contains the `NeTrainSim` repository, configure and build:
+
+   ```shell
+   cmake -S NeTrainSim -B NeTrainSim/build -DCMAKE_BUILD_TYPE=Release \
+     -DCMAKE_PREFIX_PATH="$(brew --prefix qt)" \
+     -DBUILD_SERVER=OFF -DBUILD_INSTALLER=OFF
+   cmake --build NeTrainSim/build -j"$(sysctl -n hw.ncpu)"
+   ```
+
+   `-DBUILD_SERVER=OFF` is required unless you need the RabbitMQ server. That component depends on the Container and rabbitmq-c libraries; without them, configuration fails with `Could not find a package configuration file provided by "Container"`. `-DBUILD_INSTALLER=OFF` skips the Windows installer packaging. The `Could NOT find WrapVulkanHeaders` message is a harmless Qt warning.
+
+4. The built programs are:
+   - Console simulator: `NeTrainSim/build/src/NeTrainSimConsole/NeTrainSim`
+   - GUI: `NeTrainSim/build/src/NeTrainSimGUI/NeTrainSimGUI`
+
 
 ### Running
 
