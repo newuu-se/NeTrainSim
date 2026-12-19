@@ -1,5 +1,6 @@
-# Builds the NeTrainSim console binary on Linux (amd64 + arm64), packages it,
-# and runs the sample project from the package as a smoke test.
+# Builds the NeTrainSim console binary on Linux (amd64 + arm64) and macOS
+# (Apple Silicon, arm64), packages it, and runs the sample project from the
+# package as a smoke test.
 #
 # Runs on every pull request into develop or main and on pushes to develop.
 # The release workflow reuses it (workflow_call) to build the release assets.
@@ -18,25 +19,38 @@ permissions:
 
 jobs:
   build:
-    name: build (linux-${{ matrix.arch }})
+    name: build (${{ matrix.os }}-${{ matrix.arch }})
     strategy:
       fail-fast: false
       matrix:
         include:
-          - arch: amd64
+          - os: linux
+            arch: amd64
             runner: ubuntu-24.04
-          - arch: arm64
+          - os: linux
+            arch: arm64
             runner: ubuntu-24.04-arm
+          - os: macos
+            arch: arm64
+            runner: macos-15
     runs-on: ${{ matrix.runner }}
     env:
-      PKG: netrainsim-linux-${{ matrix.arch }}
+      PKG: netrainsim-${{ matrix.os }}-${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install dependencies
+      - name: Install dependencies (Linux)
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends cmake g++ qt6-base-dev
+
+      # The macOS package links Homebrew's Qt, which users install with `brew install qt`.
+      - name: Install dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install qt
+          echo "CMAKE_PREFIX_PATH=$(brew --prefix qt)" >> "$GITHUB_ENV"
 
       - name: Configure
         run: >
@@ -46,10 +60,11 @@ jobs:
           -DCMAKE_INSTALL_LIBDIR=lib
 
       - name: Build
-        run: cmake --build build -j"$(nproc)"
+        run: cmake --build build -j"$(getconf _NPROCESSORS_ONLN)"
 
-      # bin/NeTrainSim finds lib/libNeTrainSimCore.so through RPATH $ORIGIN/../lib,
-      # so the extracted folder works from any location.
+      # bin/NeTrainSim finds lib/libNeTrainSimCore.{so,dylib} through RPATH
+      # $ORIGIN/../lib (Linux) or @loader_path/../lib (macOS), so the extracted
+      # folder works from any location.
       - name: Package
         run: |
           cmake --install build --prefix "pkg/netrainsim"
@@ -61,7 +76,10 @@ jobs:
           mkdir -p smoke/out
           tar -C smoke -xzf "$PKG.tar.gz"
           bin=smoke/netrainsim/bin/NeTrainSim
-          if ldd "$bin" | grep "not found"; then exit 1; fi
+          if [ "$RUNNER_OS" = macOS ]; then
+            # The package must not point back into the build tree.
+            if otool -l "$bin" smoke/netrainsim/lib/*.dylib | grep -F "$GITHUB_WORKSPACE"; then exit 1; fi
+          elif ldd "$bin" | grep "not found"; then exit 1; fi
           d=src/data/sampleProject
           "$bin" -n "$d/nodesFile.dat" -l "$d/linksFile.dat" -t "$d/dieselTrain.dat" \
                  -o "$PWD/smoke/out" > smoke/run.log 2>&1 || { tail -c 4000 smoke/run.log; exit 1; }
