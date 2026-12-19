@@ -120,11 +120,11 @@ Follow this video if you need a quick installation guidance: [https://youtu.be/b
 
 ### Prebuilt Linux console binary
 
-Every merge into `main` publishes a [release](https://github.com/newuu-se/NeTrainSim/releases) with the console simulator built on Ubuntu 24.04 for amd64 and arm64. The latest one is always at:
+Every merge into `main` publishes a [release](https://github.com/newuu-se/UzRailSim-Interactive/releases) with the console simulator built on Ubuntu 24.04 for amd64 and arm64. The latest one is always at:
 
 ```shell
 arch=$(dpkg --print-architecture)   # amd64 or arm64
-curl -fsSL "https://github.com/newuu-se/NeTrainSim/releases/latest/download/netrainsim-linux-${arch}.tar.gz" | tar -xz -C /opt
+curl -fsSL "https://github.com/newuu-se/UzRailSim-Interactive/releases/latest/download/netrainsim-linux-${arch}.tar.gz" | tar -xz -C /opt
 apt-get install -y libqt6core6t64 libqt6xml6t64
 /opt/netrainsim/bin/NeTrainSim --help
 ```
