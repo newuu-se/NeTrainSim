@@ -118,6 +118,19 @@ Follow this video if you need a quick installation guidance: [https://youtu.be/b
    - Console simulator: `NeTrainSim/build/src/NeTrainSimConsole/NeTrainSim`
    - GUI: `NeTrainSim/build/src/NeTrainSimGUI/NeTrainSimGUI`
 
+### Prebuilt Linux console binary
+
+Every merge into `main` publishes a [release](https://github.com/newuu-se/UzRailSim-Interactive/releases) with the console simulator built on Ubuntu 24.04 for amd64 and arm64. The latest one is always at:
+
+```shell
+arch=$(dpkg --print-architecture)   # amd64 or arm64
+curl -fsSL "https://github.com/newuu-se/UzRailSim-Interactive/releases/latest/download/netrainsim-linux-${arch}.tar.gz" | tar -xz -C /opt
+apt-get install -y libqt6core6t64 libqt6xml6t64
+/opt/netrainsim/bin/NeTrainSim --help
+```
+
+To pin a version, replace `latest/download` with `download/<tag>`, for example `download/v0.1.4-build.1`. Each release also has a `SHA256SUMS` file.
+
 
 ### Running
 
@@ -235,6 +248,11 @@ The development of NeTrainSim has been a collaborative effort. The following ind
 ## Contributing
 
 If you are interested in contributing to NeTrainSim, please read the CONTRIBUTING.md file for more information on how to get started.
+
+Branch workflow:
+1. Branch off `develop` and open a pull request into `develop`. The **Build and test** workflow builds the console simulator on Linux (amd64 and arm64) and runs the sample project; it must pass before merging.
+2. To release, open a pull request from `develop` into `main`. Pull requests into `main` from any other branch fail the check.
+3. Each merge into `main` publishes a new release with the console binaries (see [Prebuilt Linux console binary](#prebuilt-linux-console-binary)).
 
 
 ## License
