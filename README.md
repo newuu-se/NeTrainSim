@@ -11,7 +11,7 @@ A railway simulator that an agent, such as a reinforcement learning (RL) model, 
 - **Speed control by the agent**: a target speed, a fraction of the current speed limit, or coasting. The simulator chooses the notch that follows the target.
 - **Train state for the agent**: speed, acceleration, position, distance to the next stop, grade and curvature, energy per step and cumulative, speed limits, and mean grade and lowest speed limit over the next 500, 1000 and 2000 m.
 - **Train resistance**: updated Davis equation parameters and curve resistance.
-- **Linux console binaries**: every release has prebuilt binaries for amd64 and arm64.
+- **Prebuilt console binaries**: every release has binaries for Linux (amd64 and arm64) and macOS on Apple Silicon (arm64).
 
 The rest of the simulator (network model, train dynamics, energy consumption) comes from NeTrainSim. The GUI, RabbitMQ server and Windows installer are still in the source tree, but they are not built or tested here.
 
@@ -29,6 +29,19 @@ apt-get install -y libqt6core6t64 libqt6xml6t64
 ```
 
 To pin a version, replace `latest/download` with `download/<tag>`, for example `download/v0.1.4-build.1`. Each release also has a `SHA256SUMS` file.
+
+### Prebuilt macOS console binary (Apple Silicon)
+
+Releases also have a build for Apple Silicon Macs, made on macOS 15. It uses Qt from [Homebrew](https://brew.sh):
+
+```shell
+brew install qt
+mkdir -p ~/opt
+curl -fsSL "https://github.com/newuu-se/uzrail-interactive-simulator/releases/latest/download/netrainsim-macos-arm64.tar.gz" | tar -xz -C ~/opt
+~/opt/netrainsim/bin/NeTrainSim --help
+```
+
+The binary is not signed. Downloads with `curl` or `gh` run as they are; if you downloaded the archive in a browser, run `xattr -dr com.apple.quarantine ~/opt/netrainsim` once. Intel Macs are not supported; build from source there.
 
 ### Building from source on Linux
 
@@ -119,9 +132,9 @@ The state fields are:
 ## Contributing
 
 Branch workflow:
-1. Branch off `develop` and open a pull request into `develop`. The **Build and test** workflow builds the console simulator on Linux (amd64 and arm64) and runs the sample project; it must pass before merging.
+1. Branch off `develop` and open a pull request into `develop`. The **Build and test** workflow builds the console simulator on Linux (amd64 and arm64) and macOS (arm64) and runs the sample project; it must pass before merging.
 2. To release, open a pull request from `develop` into `main`. Pull requests into `main` from any other branch fail the check.
-3. Each merge into `main` publishes a new release with the console binaries (see [Prebuilt Linux console binary](#prebuilt-linux-console-binary)).
+3. Each merge into `main` publishes a new release with the console binaries (see [Prebuilt Linux console binary](#prebuilt-linux-console-binary) and [Prebuilt macOS console binary](#prebuilt-macos-console-binary-apple-silicon)).
 
 ## Credits and citation
 

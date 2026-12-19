@@ -4,6 +4,7 @@
 # Stable download URLs for other repos:
 #   https://github.com/newuu-se/uzrail-interactive-simulator/releases/latest/download/netrainsim-linux-amd64.tar.gz
 #   https://github.com/newuu-se/uzrail-interactive-simulator/releases/latest/download/netrainsim-linux-arm64.tar.gz
+#   https://github.com/newuu-se/uzrail-interactive-simulator/releases/latest/download/netrainsim-macos-arm64.tar.gz
 name: Release
 
 on:
@@ -44,15 +45,19 @@ jobs:
           cat > notes.md <<EOF
           NeTrainSim console (\`NeTrainSim\`) built from ${GITHUB_SHA::7}.
 
-          Built on Ubuntu 24.04 with the system Qt 6. Each archive extracts to \`netrainsim/\`
-          with \`bin/NeTrainSim\` and \`lib/libNeTrainSimCore.so\`; no LD_LIBRARY_PATH needed.
+          Each archive extracts to \`netrainsim/\` with \`bin/NeTrainSim\` and
+          \`lib/libNeTrainSimCore\` (\`.so\` or \`.dylib\`); no library path variables needed.
 
-          Runtime packages on Ubuntu 24.04 / Debian 13:
-          \`apt-get install libqt6core6t64 libqt6xml6t64\`
+          - Linux (amd64, arm64): built on Ubuntu 24.04 with the system Qt 6. Runtime packages
+            on Ubuntu 24.04 / Debian 13: \`apt-get install libqt6core6t64 libqt6xml6t64\`
+          - macOS (Apple Silicon): built on macOS 15 with Homebrew Qt 6. Needs
+            \`brew install qt\`. The binary is not signed: if you downloaded it in a browser,
+            run \`xattr -dr com.apple.quarantine netrainsim\` once.
 
           Latest-release URLs (stable across releases):
           - https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/netrainsim-linux-amd64.tar.gz
           - https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/netrainsim-linux-arm64.tar.gz
+          - https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/netrainsim-macos-arm64.tar.gz
           EOF
           gh release create "$tag" dist/* \
             --target "$GITHUB_SHA" \
