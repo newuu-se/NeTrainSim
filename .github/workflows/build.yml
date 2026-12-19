@@ -1,0 +1,90 @@
+# Builds the NeTrainSim console binary on Linux (amd64 + arm64), packages it,
+# and runs the sample project from the package as a smoke test.
+#
+# Runs on every pull request into develop or main and on pushes to develop.
+# The release workflow reuses it (workflow_call) to build the release assets.
+name: Build and test
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build (linux-${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    env:
+      PKG: netrainsim-linux-${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake g++ qt6-base-dev
+
+      - name: Configure
+        run: >
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=Release
+          -DBUILD_GUI=OFF -DBUILD_SERVER=OFF -DBUILD_INSTALLER=OFF
+          -DCMAKE_INSTALL_LIBDIR=lib
+
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+
+      # bin/NeTrainSim finds lib/libNeTrainSimCore.so through RPATH $ORIGIN/../lib,
+      # so the extracted folder works from any location.
+      - name: Package
+        run: |
+          cmake --install build --prefix "pkg/netrainsim"
+          cp LICENSE README.md pkg/netrainsim/
+          tar -C pkg -czf "$PKG.tar.gz" netrainsim
+
+      - name: Smoke test (sample project, run from the package)
+        run: |
+          mkdir -p smoke/out
+          tar -C smoke -xzf "$PKG.tar.gz"
+          bin=smoke/netrainsim/bin/NeTrainSim
+          if ldd "$bin" | grep "not found"; then exit 1; fi
+          d=src/data/sampleProject
+          "$bin" -n "$d/nodesFile.dat" -l "$d/linksFile.dat" -t "$d/dieselTrain.dat" \
+                 -o "$PWD/smoke/out" > smoke/run.log 2>&1 || { tail -c 4000 smoke/run.log; exit 1; }
+          ls smoke/out/trainSummary_*.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PKG }}
+          path: ${{ env.PKG }}.tar.gz
+          if-no-files-found: error
+
+  # Single required status check for branch rules.
+  ci:
+    if: always()
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: All builds passed
+        run: test "${{ needs.build.result }}" = success
+      - name: Pull requests into main must come from develop
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: |
+          if [ "${{ github.head_ref }}" != develop ]; then
+            echo "::error::Open the pull request into develop; only develop merges into main."
+            exit 1
+          fi
