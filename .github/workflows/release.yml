@@ -2,8 +2,8 @@
 # and publishes it as a GitHub release, marked "latest".
 #
 # Stable download URLs for other repos:
-#   https://github.com/newuu-se/UzRailSim-Interactive/releases/latest/download/netrainsim-linux-amd64.tar.gz
-#   https://github.com/newuu-se/UzRailSim-Interactive/releases/latest/download/netrainsim-linux-arm64.tar.gz
+#   https://github.com/newuu-se/uzrail-interactive-simulator/releases/latest/download/netrainsim-linux-amd64.tar.gz
+#   https://github.com/newuu-se/uzrail-interactive-simulator/releases/latest/download/netrainsim-linux-arm64.tar.gz
 name: Release
 
 on:

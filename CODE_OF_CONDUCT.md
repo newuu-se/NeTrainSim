@@ -1,4 +1,4 @@
-# UzRailSim-Interactive Code of Conduct
+# UzRail Interactive Simulator Code of Conduct
 
 ## Our Pledge
 
