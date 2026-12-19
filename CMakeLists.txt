@@ -14,6 +14,13 @@ if(UNIX AND NOT APPLE)
     # Force DT_RPATH (inherited, searched before system) instead of
     # DT_RUNPATH (non-inherited) for portable installs
     add_link_options("-Wl,--disable-new-dtags")
+elseif(APPLE)
+    # UzRail Interactive Simulator: relocatable macOS package (bin/ + lib/),
+    # the @loader_path equivalent of the Linux $ORIGIN RPATH above, so the
+    # macos-arm64 release archive works from any folder. Qt still comes from
+    # Homebrew, whose absolute install names are kept by the link path.
+    set(CMAKE_INSTALL_RPATH "@loader_path/../lib;@loader_path")
+    set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
 else()
     set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
 endif()
