@@ -107,3 +107,5 @@ NeTrainSim.pro.user
 
 build/*
 build-*/*
+# Written to the working directory by every NeTrainSim run (util/logger.cpp)
+/log.txt
