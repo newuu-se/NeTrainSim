@@ -1,10 +1,10 @@
-# Contributing to UzRailSim-Interactive
+# Contributing to UzRail Interactive Simulator
 
-UzRailSim-Interactive is a modified version of [NeTrainSim](https://github.com/VTTI-CSM/NeTrainSim). Contributions here go to this repository. To contribute to the original simulator, see [VTTI-CSM/NeTrainSim](https://github.com/VTTI-CSM/NeTrainSim).
+UzRail Interactive Simulator is a modified version of [NeTrainSim](https://github.com/VTTI-CSM/NeTrainSim). Contributions here go to this repository. To contribute to the original simulator, see [VTTI-CSM/NeTrainSim](https://github.com/VTTI-CSM/NeTrainSim).
 
 ## How to contribute
 
-1. Check the [issue tracker](https://github.com/newuu-se/UzRailSim-Interactive/issues). For a new feature or improvement, open an issue to discuss it first.
+1. Check the [issue tracker](https://github.com/newuu-se/uzrail-interactive-simulator/issues). For a new feature or improvement, open an issue to discuss it first.
 2. Create a branch off `develop`.
 3. Make your changes and build and run the sample project (see [README.md](README.md)).
 4. Open a pull request into `develop` with a clear description of your changes. The **Build and test** check must pass before it can be merged.

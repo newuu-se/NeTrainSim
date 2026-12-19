@@ -1,4 +1,4 @@
-# UzRailSim-Interactive
+# UzRail Interactive Simulator
 
 A railway simulator that an agent, such as a reinforcement learning (RL) model, drives one time step at a time: it sends a speed command on stdin and gets the train state back as JSON on stdout.
 
@@ -19,11 +19,11 @@ The rest of the simulator (network model, train dynamics, energy consumption) co
 
 ### Prebuilt Linux console binary
 
-Every merge into `main` publishes a [release](https://github.com/newuu-se/UzRailSim-Interactive/releases) with the console simulator built on Ubuntu 24.04 for amd64 and arm64. The latest one is always at:
+Every merge into `main` publishes a [release](https://github.com/newuu-se/uzrail-interactive-simulator/releases) with the console simulator built on Ubuntu 24.04 for amd64 and arm64. The latest one is always at:
 
 ```shell
 arch=$(dpkg --print-architecture)   # amd64 or arm64
-curl -fsSL "https://github.com/newuu-se/UzRailSim-Interactive/releases/latest/download/netrainsim-linux-${arch}.tar.gz" | tar -xz -C /opt
+curl -fsSL "https://github.com/newuu-se/uzrail-interactive-simulator/releases/latest/download/netrainsim-linux-${arch}.tar.gz" | tar -xz -C /opt
 apt-get install -y libqt6core6t64 libqt6xml6t64
 /opt/netrainsim/bin/NeTrainSim --help
 ```
@@ -125,7 +125,7 @@ Branch workflow:
 
 ## Credits and citation
 
-UzRailSim-Interactive is built on NeTrainSim, developed by Ahmed Aredah, Karim Fadhloun and Hesham A. Rakha at the Center for Sustainable Mobility, Virginia Tech Transportation Institute. If you use this simulator in research, please cite the NeTrainSim paper:
+UzRail Interactive Simulator is built on NeTrainSim, developed by Ahmed Aredah, Karim Fadhloun and Hesham A. Rakha at the Center for Sustainable Mobility, Virginia Tech Transportation Institute. If you use this simulator in research, please cite the NeTrainSim paper:
 
 ```bibtex
 @article{aredah2024netrainsim,

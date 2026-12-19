@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repository is
 
-UzRailSim-Interactive (GitHub: `newuu-se/UzRailSim-Interactive`, formerly `newuu-se/NeTrainSim`) is a GPLv3 fork of [VTTI-CSM/NeTrainSim](https://github.com/VTTI-CSM/NeTrainSim), forked from NeTrainSim 0.1.4. It adds an interactive mode so that an RL agent can drive a train one time step at a time. Other repositories use it as their simulation environment; `newuu-se/erl-inference-server` is one of them.
+UzRail Interactive Simulator (GitHub: `newuu-se/uzrail-interactive-simulator`, formerly `newuu-se/UzRailSim-Interactive` and `newuu-se/NeTrainSim`) is a GPLv3 fork of [VTTI-CSM/NeTrainSim](https://github.com/VTTI-CSM/NeTrainSim), forked from NeTrainSim 0.1.4. It adds an interactive mode so that an RL agent can drive a train one time step at a time. Other repositories use it as their simulation environment; `newuu-se/erl-inference-server` is one of them.
 
 Internal names stay `NeTrainSim` for compatibility: the CMake project, the targets, the `NeTrainSim` binary and the `netrainsim-linux-*.tar.gz` release assets. Do not rename them. Consumers depend on the asset names and the `bin/` + `lib/` layout.
 
@@ -74,4 +74,4 @@ This is a modified version of GPLv3 software. Every change must keep the origina
 - **Mark changes inside upstream files.** When you change upstream code, leave a short comment at the change that says what this fork changed and why, as the existing RL and curve-resistance comments do. Do not reword surrounding upstream comments as if they were the fork's own.
 - **New files** written for this fork may carry their own header. Do not copy upstream headers that name the original authors as the authors of new code.
 - **Code taken from upstream.** When you bring code from VTTI-CSM/NeTrainSim (for example, cherry-picking a later upstream fix), name the upstream commit or file URL in the commit message and the PR description.
-- **Branding.** Do not present this project as NeTrainSim or as a VTTI product in user-facing text (README, release notes, repository description). Refer to it as UzRailSim-Interactive, "based on NeTrainSim". For research citations, point to the NeTrainSim paper (Aredah, Fadhloun & Rakha, 2024, doi:10.1007/s40534-024-00331-x).
+- **Branding.** Do not present this project as NeTrainSim or as a VTTI product in user-facing text (README, release notes, repository description). Refer to it as UzRail Interactive Simulator, "based on NeTrainSim". For research citations, point to the NeTrainSim paper (Aredah, Fadhloun & Rakha, 2024, doi:10.1007/s40534-024-00331-x).
